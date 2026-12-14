@@ -7,7 +7,7 @@ public class ComplexUiTests : UiTestBase
 {
 
     [Fact]
-    public void Complex01_FullRepairLifecycle_CustomerSubmissionToIssuanceAndTracking()
+    public void FullRepairLifecycle_CustomerSubmissionToIssuanceAndTracking()
     {
         // Arrange
         var uid = Guid.NewGuid().ToString("N")[..6];
@@ -76,7 +76,7 @@ public class ComplexUiTests : UiTestBase
     }
 
     [Fact]
-    public void Complex02_BusinessRuleEnforcement_InvalidStatusTransitionAndTechnicianOverload()
+    public void BusinessRuleEnforcement_InvalidStatusTransitionAndTechnicianOverload()
     {
         // Arrange
         var uid = Guid.NewGuid().ToString("N")[..6];
@@ -94,7 +94,7 @@ public class ComplexUiTests : UiTestBase
         ClickTestId("btn-orders-filter");
         ClickTestId($"open-order-{trackingCode}");
 
-        // Act 1: спроба перескочити статус «Прийнято» -> «Готово»
+        // Act 1: спроба перескочити статус Прийнято -> Готово
         SelectByValueTestId("select-next-status", "Ready");
         ClickTestId("btn-change-status");
 
@@ -113,7 +113,7 @@ public class ComplexUiTests : UiTestBase
         Assert.Contains("5/5", techError);
         Assert.Equal("Не призначено", ByTestId("details-technician").Text.Trim());
 
-        // Act 3: коректний перехід у «Діагностика»
+        // Act 3: коректний перехід у статус Діагностика
         SelectByValueTestId("select-next-status", "Diagnosing");
         ClickTestId("btn-change-status");
 
@@ -122,7 +122,7 @@ public class ComplexUiTests : UiTestBase
     }
 
     [Fact]
-    public void Complex03_LoyalCustomerWithThreeCompletedOrders_GetsTenPercentDiscount()
+    public void LoyalCustomerWithThreeCompletedOrders_GetsTenPercentDiscount()
     {
         // Arrange: клієнт Олена Коваленко вже має 3 завершені ремонти у БД
         var trackingCode = SubmitCustomerOrder(
@@ -157,7 +157,7 @@ public class ComplexUiTests : UiTestBase
     }
 
     [Fact]
-    public void Complex04_WarrantyClaimFlow_ExpiredRejectedAndValidOrderFreeOfCharge()
+    public void WarrantyClaimFlow_ExpiredRejectedAndValidOrderFreeOfCharge()
     {
         // Arrange
         GoTo("/");
@@ -170,7 +170,7 @@ public class ComplexUiTests : UiTestBase
         TypeTestId("input-problem", "Повторно з'явився шум кулера під навантаженням.");
         ClickTestId("check-warranty");
 
-        // Act 1 (негативний): гарантійне звернення за простроченим замовленням FX-2026-1001 (120 днів > 90)
+        // Act 1: гарантійне звернення за простроченим замовленням FX-2026-1001
         TypeTestId("input-prev-code", "FX-2026-1001");
         ClickTestId("btn-submit-order");
 
@@ -178,7 +178,7 @@ public class ComplexUiTests : UiTestBase
         var validationError = WaitTextContains("validation-summary", "90-денної гарантії сплив");
         Assert.Contains("90-денної гарантії сплив", validationError);
 
-        // Act 2 (позитивний): звернення за чинним замовленням FX-2026-1003 (30 днів <= 90) та нарахування робіт
+        // Act 2: звернення за чинним замовленням FX-2026-1003 та нарахування робіт
         TypeTestId("input-prev-code", "FX-2026-1003");
         ClickTestId("btn-submit-order");
         WaitUrlContains("/Home/Confirmation");
@@ -194,7 +194,7 @@ public class ComplexUiTests : UiTestBase
         TypeTestId("input-labor-cost", "1200.00");
         ClickTestId("btn-save-labor");
 
-        // Assert 2: вартість робіт зафіксована, але підсумок до сплати = 0.00 грн
+        // Assert 2: вартість робіт зафіксована, але підсумок до сплати 0.00 грн
         Assert.Contains("Гарантійне звернення підтверджено", warrantyNotice);
         Assert.Contains("0.00 грн", warrantyNotice);
         Assert.Contains("1200.00", WaitTextContains("details-labor", "1200.00"));

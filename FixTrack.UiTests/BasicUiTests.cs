@@ -9,7 +9,7 @@ public class BasicUiTests : UiTestBase
 {
 
     [Fact]
-    public void Basic01_CustomerSubmitsRepairOrder_ShowsTrackingCodeAndConfirmation()
+    public void CustomerSubmitsRepairOrder_ShowsTrackingCodeAndConfirmation()
     {
         // Arrange
         var uid = Guid.NewGuid().ToString("N")[..6];
@@ -36,7 +36,7 @@ public class BasicUiTests : UiTestBase
     }
 
     [Fact]
-    public void Basic02_CustomerSubmitsInvalidForm_ShowsCustomValidationErrors()
+    public void CustomerSubmitsInvalidForm_ShowsCustomValidationErrors()
     {
         // Arrange
         GoTo("/");
@@ -57,12 +57,12 @@ public class BasicUiTests : UiTestBase
     }
 
     [Fact]
-    public void Basic03_CustomerTracksNonExistingAndExistingOrder_ShowsErrorAndProgress()
+    public void CustomerTracksNonExistingAndExistingOrder_ShowsErrorAndProgress()
     {
         // Arrange
         GoTo("/Track");
 
-        // Act 1 (негативний сценарій)
+        // Act 1 
         TypeTestId("input-track-code", "FX-0000-9999");
         ClickTestId("btn-track-search");
 
@@ -71,7 +71,7 @@ public class BasicUiTests : UiTestBase
         Assert.Contains("FX-0000-9999", errorText);
         Assert.Contains("не знайдено", errorText);
 
-        // Act 2 (позитивний сценарій)
+        // Act 2 
         TypeTestId("input-track-code", "FX-2026-1006");
         ClickTestId("btn-track-search");
 
@@ -84,7 +84,7 @@ public class BasicUiTests : UiTestBase
     }
 
     [Fact]
-    public void Basic04_DashboardMetricsAndOrderSearch_DisplaysStatsAndOpensOrderDetails()
+    public void DashboardMetricsAndOrderSearch_DisplaysStatsAndOpensOrderDetails()
     {
         // Arrange
         GoTo("/");
@@ -115,14 +115,14 @@ public class BasicUiTests : UiTestBase
     }
 
     [Fact]
-    public void Basic05_CreateSparePartWithCriticalStock_ThenRestockRemovesBadge()
+    public void CreateSparePartWithCriticalStock_ThenRestockRemovesBadge()
     {
         // Arrange
         var uid = Guid.NewGuid().ToString("N")[..5].ToUpper();
         var sku = $"SSD-{uid}";
         GoTo("/");
 
-        // Act 1: створення запчастини із критичним залишком (2 <= 3)
+        // Act 1: створення запчастини із критичним залишком
         ClickTestId("nav-parts");
         ClickTestId("btn-create-part");
         TypeTestId("input-part-name", $"NVMe SSD 512GB {uid}");
@@ -137,7 +137,7 @@ public class BasicUiTests : UiTestBase
         Assert.Equal("2", ByTestId($"part-qty-{sku}").Text.Trim());
         Assert.Equal("Критичний залишок", ByTestId($"part-critical-{sku}").Text.Trim());
 
-        // Act 2: поповнення складу на +5 шт. (стане 7 > 3)
+        // Act 2: поповнення складу на +5 шт
         TypeTestId($"input-restock-{sku}", "5");
         ClickTestId($"btn-restock-{sku}");
 
@@ -149,7 +149,7 @@ public class BasicUiTests : UiTestBase
     }
 
     [Fact]
-    public void Basic06_CreateTechnician_AndBlockedFromDeletingBusyTechnician()
+    public void CreateTechnician_AndBlockedFromDeletingBusyTechnician()
     {
         // Arrange
         var uid = Guid.NewGuid().ToString("N")[..5];
@@ -168,7 +168,7 @@ public class BasicUiTests : UiTestBase
         Assert.Contains(newTechName, WaitTextContains("alert-success", newTechName));
         Assert.Contains(newTechName, ByTestId("techs-table").Text);
 
-        // Act 2 (негативний сценарій): спроба видалити зайнятого майстра
+        // Act 2: спроба видалити зайнятого майстра
         var busyRow = WaitVisible(By.XPath("//tr[td[contains(text(),'Андрій Савченко')]]"));
         var deleteBtn = busyRow.FindElement(By.CssSelector("button.btn-outline-danger"));
         deleteBtn.Click();
