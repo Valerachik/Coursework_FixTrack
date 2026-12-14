@@ -1,0 +1,153 @@
+@model CustomerOrderCreateViewModel
+@{
+    ViewData["Title"] = "Подача заявки на ремонт";
+}
+
+<div class="hero-banner">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1 class="h2 fw-bold mb-2">Онлайн-заявка на ремонт електроніки</h1>
+            <p class="mb-0 opacity-90">
+                Заповніть форму, отримайте персональний трек-номер та відстежуйте кожен етап ремонту онлайн.
+            </p>
+        </div>
+        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+            <a asp-action="Track" class="btn btn-light fw-semibold" data-testid="hero-track-link">
+                Перевірити статус заявки →
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card-clean p-4">
+            <h2 class="h5 fw-bold mb-3">Дані замовника та пристрою</h2>
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" data-testid="validation-summary"></div>
+
+            <form asp-action="Index" method="post" novalidate data-testid="customer-order-form">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="FullName" class="form-label fw-semibold"></label>
+                        <input asp-for="FullName" class="form-control" placeholder="Наприклад, Олександр Коваль" data-testid="input-fullname" />
+                        <span asp-validation-for="FullName" class="text-danger small" data-testid="error-fullname"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Phone" class="form-label fw-semibold"></label>
+                        <input asp-for="Phone" class="form-control" placeholder="+380671234567" data-testid="input-phone" />
+                        <span asp-validation-for="Phone" class="text-danger small" data-testid="error-phone"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label fw-semibold"></label>
+                        <input asp-for="Email" class="form-control" placeholder="client@example.com" data-testid="input-email" />
+                        <span asp-validation-for="Email" class="text-danger small" data-testid="error-email"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="DeviceCategory" class="form-label fw-semibold"></label>
+                        <select asp-for="DeviceCategory" class="form-select" data-testid="select-category">
+                            <option value="">-- Оберіть категорію --</option>
+                            <option value="Смартфон">Смартфон</option>
+                            <option value="Ноутбук">Ноутбук</option>
+                            <option value="Планшет">Планшет</option>
+                            <option value="ПК / Моноблок">ПК / Моноблок</option>
+                            <option value="Аудіо / Навушники">Аудіо / Навушники</option>
+                            <option value="Інше">Інше</option>
+                        </select>
+                        <span asp-validation-for="DeviceCategory" class="text-danger small" data-testid="error-category"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="DeviceBrand" class="form-label fw-semibold"></label>
+                        <input asp-for="DeviceBrand" class="form-control" placeholder="Apple / Lenovo / Samsung" data-testid="input-brand" />
+                        <span asp-validation-for="DeviceBrand" class="text-danger small" data-testid="error-brand"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="DeviceModel" class="form-label fw-semibold"></label>
+                        <input asp-for="DeviceModel" class="form-control" placeholder="ThinkPad X1 / iPhone 15" data-testid="input-model" />
+                        <span asp-validation-for="DeviceModel" class="text-danger small" data-testid="error-model"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="SerialNumber" class="form-label fw-semibold"></label>
+                        <input asp-for="SerialNumber" class="form-control" placeholder="SN-XXXX-0001" data-testid="input-serial" />
+                        <span asp-validation-for="SerialNumber" class="text-danger small" data-testid="error-serial"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="ProblemDescription" class="form-label fw-semibold"></label>
+                        <textarea asp-for="ProblemDescription" rows="3" class="form-control" placeholder="Детально опишіть симптоми несправності (мінімум 10 символів)..." data-testid="input-problem"></textarea>
+                        <span asp-validation-for="ProblemDescription" class="text-danger small" data-testid="error-problem"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input asp-for="IsUrgent" class="form-check-input" data-testid="check-urgent" />
+                            <label asp-for="IsUrgent" class="form-check-label"></label>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input asp-for="IsWarrantyClaim" class="form-check-input" id="warrantyCheck" data-testid="check-warranty" />
+                            <label asp-for="IsWarrantyClaim" class="form-check-label"></label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6" id="previousOrderBlock" style="display: @(Model.IsWarrantyClaim ? "block" : "none");">
+                        <label asp-for="PreviousOrderCode" class="form-label fw-semibold"></label>
+                        <input asp-for="PreviousOrderCode" class="form-control" placeholder="FX-2026-1003" data-testid="input-prev-code" />
+                        <span asp-validation-for="PreviousOrderCode" class="text-danger small" data-testid="error-prev-code"></span>
+                    </div>
+
+                    <div class="col-12 pt-2">
+                        <button type="submit" class="btn btn-primary btn-lg px-4" data-testid="btn-submit-order">
+                            Надіслати заявку на ремонт
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card-clean p-4 mb-3">
+            <h3 class="h6 fw-bold text-uppercase text-muted mb-3">Умови сервісу</h3>
+            <ul class="list-unstyled mb-0 small">
+                <li class="mb-2"><strong>Терміновий ремонт:</strong> позачергове виконання до 24 годин (+30% до вартості).</li>
+                <li class="mb-2"><strong>Програма лояльності:</strong> постійна знижка <strong>10%</strong> після 3 завершених ремонтів у нашій майстерні.</li>
+                <li class="mb-0"><strong>Гарантія 90 днів:</strong> безкоштовний повторний ремонт за кодом попереднього виданого замовлення.</li>
+            </ul>
+        </div>
+
+        <div class="card-clean p-4">
+            <h3 class="h6 fw-bold text-uppercase text-muted mb-2">Етапи ремонту</h3>
+            <ol class="small mb-0 ps-3">
+                <li>Прийнято в роботу</li>
+                <li>Діагностика пристрою</li>
+                <li>Ремонт та заміна деталей</li>
+                <li>Готово до видачі</li>
+                <li>Видано клієнту</li>
+            </ol>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const warrantyCheck = document.getElementById('warrantyCheck');
+            const prevBlock = document.getElementById('previousOrderBlock');
+            if (!warrantyCheck || !prevBlock) return;
+            const sync = () => {
+                prevBlock.style.display = warrantyCheck.checked ? 'block' : 'none';
+            };
+            warrantyCheck.addEventListener('change', sync);
+            sync();
+        })();
+    </script>
+}

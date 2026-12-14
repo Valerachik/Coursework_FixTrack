@@ -1,0 +1,74 @@
+@model List<RepairOrder>
+@{
+    ViewData["Title"] = "Управління заявками";
+    var selectedStatus = ViewBag.SelectedStatus as RepairOrderStatus?;
+    var searchTerm = ViewBag.SearchTerm as string;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 fw-bold mb-0">Заявки на ремонт</h1>
+</div>
+
+<div class="card-clean p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end" data-testid="orders-filter-form">
+        <div class="col-md-5">
+            <label class="form-label small fw-semibold">Пошук (код, клієнт, телефон, модель)</label>
+            <input type="text" name="search" value="@searchTerm" class="form-control" placeholder="FX-2026-..." data-testid="input-orders-search" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">Статус</label>
+            <select name="status" class="form-select" data-testid="select-orders-status">
+                <option value="">Усі статуси</option>
+                @foreach (RepairOrderStatus st in Enum.GetValues(typeof(RepairOrderStatus)))
+                {
+                    <option value="@st" selected="@(selectedStatus == st)">@st.ToDisplayName()</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1" data-testid="btn-orders-filter">Фільтрувати</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Скинути</a>
+        </div>
+    </form>
+</div>
+
+<div class="card-clean p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" data-testid="orders-table">
+            <thead>
+                <tr>
+                    <th>Код</th>
+                    <th>Клієнт</th>
+                    <th>Пристрій</th>
+                    <th>Статус</th>
+                    <th>Майстер</th>
+                    <th>Сума</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model)
+                {
+                    <tr data-testid="order-row-@o.TrackingCode">
+                        <td class="fw-bold">
+                            @o.TrackingCode
+                            @if (o.IsWarrantyClaim) { <span class="badge bg-info text-dark ms-1">Гарантія</span> }
+                            @if (o.IsUrgent) { <span class="badge bg-warning text-dark ms-1">Терміново</span> }
+                        </td>
+                        <td>
+                            <div>@o.Customer?.FullName</div>
+                            <div class="small text-muted">@o.Customer?.Phone</div>
+                        </td>
+                        <td>@o.Device?.Brand @o.Device?.Model</td>
+                        <td><span class="badge @o.Status.ToBadgeClass()">@o.Status.ToDisplayName()</span></td>
+                        <td>@(o.Technician?.FullName ?? "Не призначено")</td>
+                        <td class="fw-semibold">@o.TotalCost.ToString("F2") грн</td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@o.Id" class="btn btn-sm btn-primary" data-testid="open-order-@o.TrackingCode">Керувати</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

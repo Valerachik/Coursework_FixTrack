@@ -1,0 +1,103 @@
+@model TrackOrderViewModel
+@{
+    ViewData["Title"] = "Відстеження ремонту";
+    var steps = new[]
+    {
+        RepairOrderStatus.Received,
+        RepairOrderStatus.Diagnosing,
+        RepairOrderStatus.InProgress,
+        RepairOrderStatus.Ready,
+        RepairOrderStatus.Issued
+    };
+}
+
+<div class="card-clean p-4 mb-4">
+    <h1 class="h4 fw-bold mb-3">Перевірка статусу заявки</h1>
+    <form asp-action="Track" method="get" class="row g-2" data-testid="track-form">
+        <div class="col-md-9">
+            <input type="text" name="code" value="@Model.SearchCode" class="form-control form-control-lg"
+                   placeholder="Введіть трек-номер (наприклад, FX-2026-1006)" data-testid="input-track-code" />
+        </div>
+        <div class="col-md-3 d-grid">
+            <button type="submit" class="btn btn-primary btn-lg" data-testid="btn-track-search">Знайти заявку</button>
+        </div>
+    </form>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger" data-testid="track-error">@Model.ErrorMessage</div>
+}
+
+@if (Model.Order is not null)
+{
+    var order = Model.Order;
+    <div class="card-clean p-4" data-testid="track-result">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <div>
+                <span class="tracking-code-pill me-2" data-testid="track-order-code">@order.TrackingCode</span>
+                <span class="badge @order.Status.ToBadgeClass() fs-6" data-testid="track-order-status">@order.Status.ToDisplayName()</span>
+                @if (order.IsWarrantyClaim)
+                {
+                    <span class="badge bg-info text-dark ms-1">Гарантія (0 грн)</span>
+                }
+                @if (order.IsUrgent)
+                {
+                    <span class="badge bg-warning text-dark ms-1">Терміновий (+30%)</span>
+                }
+            </div>
+            <div class="text-muted small">Створено: @order.CreatedAt.ToString("dd.MM.yyyy HH:mm")</div>
+        </div>
+
+        @if (order.Status != RepairOrderStatus.Cancelled)
+        {
+            <div class="stepper" data-testid="track-stepper">
+                @foreach (var step in steps)
+                {
+                    var cls = (int)order.Status > (int)step ? "completed"
+                        : order.Status == step ? "current" : "";
+                    <div class="stepper-item @cls">@step.ToDisplayName()</div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-danger">Цю заявку було скасовано.</div>
+        }
+
+        <div class="row g-4 mt-2">
+            <div class="col-md-6">
+                <h2 class="h6 fw-bold text-uppercase text-muted">Інформація про ремонт</h2>
+                <table class="table table-sm">
+                    <tr><th>Пристрій</th><td data-testid="track-device">@order.Device?.Brand @order.Device?.Model (@order.Device?.SerialNumber)</td></tr>
+                    <tr><th>Несправність</th><td>@order.ProblemDescription</td></tr>
+                    <tr><th>Майстер</th><td data-testid="track-technician">@(order.Technician?.FullName ?? "Ще не призначено")</td></tr>
+                    @if (!string.IsNullOrWhiteSpace(order.MasterNotes))
+                    {
+                        <tr><th>Коментар майстра</th><td>@order.MasterNotes</td></tr>
+                    }
+                </table>
+            </div>
+
+            <div class="col-md-6">
+                <h2 class="h6 fw-bold text-uppercase text-muted">Деталізація вартості</h2>
+                <table class="table table-sm">
+                    <tr><th>Вартість робіт</th><td data-testid="track-labor">@order.LaborCost.ToString("F2") грн</td></tr>
+                    <tr><th>Запчастини</th><td data-testid="track-parts">@order.PartsCost.ToString("F2") грн</td></tr>
+                    @if (order.UrgencySurcharge > 0)
+                    {
+                        <tr><th>Терміновість (+30%)</th><td data-testid="track-urgency">+@order.UrgencySurcharge.ToString("F2") грн</td></tr>
+                    }
+                    @if (order.LoyaltyDiscount > 0)
+                    {
+                        <tr class="text-success"><th>Знижка постійного клієнта (-10%)</th><td data-testid="track-discount">-@order.LoyaltyDiscount.ToString("F2") грн</td></tr>
+                    }
+                    <tr class="table-light fw-bold fs-5">
+                        <th>До сплати</th>
+                        <td data-testid="track-total">@order.TotalCost.ToString("F2") грн</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+}

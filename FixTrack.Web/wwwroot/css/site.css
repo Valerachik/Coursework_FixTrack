@@ -1,0 +1,124 @@
+:root {
+    --ft-primary: #1e3a5f;
+    --ft-primary-hover: #162d4a;
+    --ft-bg: #f4f6f9;
+    --ft-card: #ffffff;
+    --ft-border: #e2e8f0;
+}
+
+body {
+    background-color: var(--ft-bg);
+    color: #1e293b;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.navbar-fixtrack {
+    background-color: var(--ft-primary);
+}
+
+.hero-banner {
+    background-color: var(--ft-primary);
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.btn-primary {
+    background-color: var(--ft-primary);
+    border-color: var(--ft-primary);
+}
+
+.btn-primary:hover,    
+.btn-primary:focus {
+    background-color: var(--ft-primary-hover);
+    border-color: var(--ft-primary-hover);
+}
+
+.card-clean {
+    background: var(--ft-card);
+    border: 1px solid var(--ft-border);
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.stepper {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin: 1.5rem 0;
+}
+
+.stepper-item {
+    flex: 1;
+    text-align: center;
+    padding: 0.75rem 0.5rem;
+    border-radius: 8px;
+    background: #e2e8f0;
+    color: #475569;
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.stepper-item.completed {
+    background: #3b5b84;
+    color: #ffffff;
+}
+
+.stepper-item.current {
+    background: var(--ft-primary);
+    color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.25);
+}
+
+.metric-card {
+    border-left: 4px solid var(--ft-primary);
+}
+
+.metric-card.info {
+    border-left-color: #2563eb;
+}
+
+.metric-card.info .metric-value {
+    color: #2563eb;
+}
+
+.metric-card.success {
+    border-left-color: #16a34a;
+}
+
+.metric-card.success .metric-value {
+    color: #16a34a;
+}
+
+.metric-card.warning {
+    border-left-color: #d97706;
+}
+
+.metric-card.warning .metric-value {
+    color: #d97706;
+}
+
+.metric-card.danger {
+    border-left-color: #dc2626;
+}
+
+.metric-card.danger .metric-value {
+    color: #dc2626;
+}
+
+.tracking-code-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    font-size: 1.15rem;
+    background: #f1f5f9;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    border: 1px dashed #94a3b8;
+    display: inline-block;
+}
+
+.validation-summary-valid {
+    display: none;
+}

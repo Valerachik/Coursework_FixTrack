@@ -1,0 +1,70 @@
+@model OrderConfirmationViewModel
+@{
+    ViewData["Title"] = "Заявку прийнято";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card-clean p-4 p-md-5 text-center">
+            <div class="mb-3">
+                <span class="badge bg-success fs-6 px-3 py-2">Заявку успішно зареєстровано</span>
+            </div>
+            <h1 class="h3 fw-bold mb-3">Ваш трек-номер для відстеження</h1>
+
+            <div class="my-3">
+                <span class="tracking-code-pill" data-testid="confirmation-tracking-code">@Model.Order.TrackingCode</span>
+            </div>
+
+            <p class="text-muted mb-4">
+                Збережіть цей код — за ним ви зможете у будь-який момент перевірити статус ремонту та розрахунок вартості.
+            </p>
+
+            @if (Model.Order.IsWarrantyClaim)
+            {
+                <div class="alert alert-info text-start" data-testid="confirmation-warranty-notice">
+                    <strong>Гарантійне звернення підтверджено!</strong> Ремонт за попереднім замовленням
+                    <code>@Model.Order.PreviousOrderCode</code> виконується безкоштовно (<strong>0.00 грн</strong>).
+                </div>
+            }
+            else if (Model.IsLoyalCustomer)
+            {
+                <div class="alert alert-success text-start" data-testid="confirmation-loyalty-notice">
+                    <strong>Статус постійного клієнта!</strong> У вас вже @Model.CompletedOrdersCount завершених ремонтів —
+                    на цю заявку автоматично діятиме знижка <strong>10%</strong>.
+                </div>
+            }
+
+            <div class="table-responsive text-start mt-4">
+                <table class="table table-bordered mb-4">
+                    <tr>
+                        <th style="width: 35%">Замовник</th>
+                        <td data-testid="confirmation-customer">@Model.Order.Customer?.FullName (@Model.Order.Customer?.Phone)</td>
+                    </tr>
+                    <tr>
+                        <th>Пристрій</th>
+                        <td data-testid="confirmation-device">@Model.Order.Device?.Category — @Model.Order.Device?.Brand @Model.Order.Device?.Model (@Model.Order.Device?.SerialNumber)</td>
+                    </tr>
+                    <tr>
+                        <th>Поточний статус</th>
+                        <td><span class="badge @Model.Order.Status.ToBadgeClass()" data-testid="confirmation-status">@Model.Order.Status.ToDisplayName()</span></td>
+                    </tr>
+                    <tr>
+                        <th>Опції</th>
+                        <td>
+                            @if (Model.Order.IsWarrantyClaim) { <span class="badge bg-info text-dark">Гарантійний ремонт</span> }
+                            else if (Model.Order.IsUrgent) { <span class="badge bg-warning text-dark">Терміновий (+30%)</span> }
+                            else { <span class="text-muted">Стандартний ремонт</span> }
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-center gap-2">
+                <a asp-action="Track" asp-route-code="@Model.Order.TrackingCode" class="btn btn-primary" data-testid="btn-go-track">
+                    Перейти до відстеження
+                </a>
+                <a asp-action="Index" class="btn btn-outline-secondary">Подати ще одну заявку</a>
+            </div>
+        </div>
+    </div>
+</div>

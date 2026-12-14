@@ -1,0 +1,45 @@
+@model List<CustomerSummaryViewModel>
+@{
+    ViewData["Title"] = "База клієнтів";
+}
+
+<h1 class="h3 fw-bold mb-3">Клієнти та програма лояльності</h1>
+
+<div class="card-clean p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" data-testid="customers-table">
+            <thead>
+                <tr>
+                    <th>ПІБ</th>
+                    <th>Телефон</th>
+                    <th>Email</th>
+                    <th>Всього заявок</th>
+                    <th>Завершених (Видано)</th>
+                    <th>Статус лояльності</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@item.Customer.FullName</td>
+                        <td>@item.Customer.Phone</td>
+                        <td>@(item.Customer.Email ?? "—")</td>
+                        <td>@item.TotalOrders</td>
+                        <td>@item.CompletedOrders</td>
+                        <td>
+                            @if (item.IsLoyalCustomer)
+                            {
+                                <span class="badge bg-success">Постійний клієнт (-10%)</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-light text-dark border">Ще @(3 - item.CompletedOrders) до знижки</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

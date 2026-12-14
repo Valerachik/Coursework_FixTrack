@@ -1,0 +1,47 @@
+@model SparePart
+@{
+    ViewData["Title"] = "Нова запчастина";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card-clean p-4">
+            <h1 class="h4 fw-bold mb-3">Додати запчастину на склад</h1>
+            <form asp-action="Create" method="post" novalidate data-testid="create-part-form">
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label fw-semibold">Назва</label>
+                    <input asp-for="Name" class="form-control" data-testid="input-part-name" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Sku" class="form-label fw-semibold">Артикул (SKU)</label>
+                        <input asp-for="Sku" class="form-control" placeholder="SSD-512" data-testid="input-part-sku" />
+                        <span asp-validation-for="Sku" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Category" class="form-label fw-semibold">Категорія</label>
+                        <input asp-for="Category" class="form-control" placeholder="Накопичувачі" data-testid="input-part-category" />
+                        <span asp-validation-for="Category" class="text-danger small"></span>
+                    </div>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="StockQuantity" class="form-label fw-semibold">Кількість на складі</label>
+                        <input asp-for="StockQuantity" type="number" class="form-control" data-testid="input-part-stock" />
+                        <span asp-validation-for="StockQuantity" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="UnitPrice" class="form-label fw-semibold">Ціна (грн)</label>
+                        <input asp-for="UnitPrice" type="number" step="0.01" class="form-control" data-testid="input-part-price" />
+                        <span asp-validation-for="UnitPrice" class="text-danger small"></span>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary" data-testid="btn-save-part">Зберегти</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Скасувати</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

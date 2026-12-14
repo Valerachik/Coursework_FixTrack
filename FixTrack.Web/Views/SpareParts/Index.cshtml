@@ -1,0 +1,59 @@
+@model List<SparePart>
+@{
+    ViewData["Title"] = "Склад запчастин";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 fw-bold mb-0">Склад запчастин</h1>
+    <a asp-action="Create" class="btn btn-primary" data-testid="btn-create-part">+ Додати запчастину</a>
+</div>
+
+<div class="card-clean p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" data-testid="parts-table">
+            <thead>
+                <tr>
+                    <th>Артикул (SKU)</th>
+                    <th>Назва</th>
+                    <th>Категорія</th>
+                    <th>Ціна</th>
+                    <th>Залишок</th>
+                    <th>Поповнення</th>
+                    <th>Дії</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var part in Model)
+                {
+                    <tr data-testid="part-row-@part.Sku">
+                        <td><code>@part.Sku</code></td>
+                        <td class="fw-semibold">@part.Name</td>
+                        <td>@part.Category</td>
+                        <td>@part.UnitPrice.ToString("F2") грн</td>
+                        <td>
+                            <span class="fw-bold" data-testid="part-qty-@part.Sku">@part.StockQuantity</span> шт.
+                            @if (part.IsCriticalStock)
+                            {
+                                <span class="badge bg-danger ms-1" data-testid="part-critical-@part.Sku">Критичний залишок</span>
+                            }
+                        </td>
+                        <td>
+                            <form asp-action="Restock" method="post" class="d-flex gap-1" style="max-width: 180px;">
+                                <input type="hidden" name="id" value="@part.Id" />
+                                <input type="number" name="amount" value="5" min="1" class="form-control form-control-sm" data-testid="input-restock-@part.Sku" />
+                                <button type="submit" class="btn btn-sm btn-outline-success" data-testid="btn-restock-@part.Sku">+</button>
+                            </form>
+                        </td>
+                        <td class="d-flex gap-1">
+                            <a asp-action="Edit" asp-route-id="@part.Id" class="btn btn-sm btn-outline-secondary">Ред.</a>
+                            <form asp-action="Delete" method="post" class="m-0">
+                                <input type="hidden" name="id" value="@part.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger" data-testid="btn-delete-part-@part.Sku">Вид.</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
