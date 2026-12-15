@@ -16,7 +16,7 @@ public class WebAppFixture : IAsyncLifetime
     public async Task InitializeAsync()
     {
         _tempDbPath = Path.Combine(Path.GetTempPath(), $"fixtrack_test_{Guid.NewGuid():N}.db");
-        var webDir = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "FixTrack.Web"));
+        var webDir = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "Web"));
 
         var startInfo = new ProcessStartInfo
         {
@@ -31,13 +31,13 @@ public class WebAppFixture : IAsyncLifetime
         startInfo.Environment["ConnectionStrings__DefaultConnection"] = $"Data Source={_tempDbPath}";
 
         _server = Process.Start(startInfo)
-            ?? throw new InvalidOperationException("Не вдалося запустити FixTrack.Web.");
+            ?? throw new InvalidOperationException("Не вдалося запустити Web.");
 
         using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
         for (var i = 0; i < 60; i++)
         {
             if (_server.HasExited)
-                throw new InvalidOperationException("Сервер FixTrack.Web завершився з помилкою.");
+                throw new InvalidOperationException("Сервер Web завершився з помилкою.");
 
             try
             {
@@ -49,7 +49,7 @@ public class WebAppFixture : IAsyncLifetime
             await Task.Delay(500);
         }
 
-        throw new TimeoutException("Сервер FixTrack.Web не відповів за 30 секунд.");
+        throw new TimeoutException("Сервер Web не відповів за 30 секунд.");
     }
 
     public Task DisposeAsync()
